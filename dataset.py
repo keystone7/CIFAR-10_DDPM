@@ -1,0 +1,23 @@
+from torchvision.datasets import CIFAR10
+from torchvision.transforms import ToTensor
+from torchvision.transforms import Lambda
+import torchvision.transforms
+from torch.utils.data import DataLoader
+
+def make_dataloader(train=True, batch_size=64):
+    transform = torchvision.transforms.Compose([
+        ToTensor(),
+        Lambda(lambda x: x * 2.0 - 1.0),
+    ])
+    dataset = CIFAR10(root="data", train=train, download=True, transform=transform)
+    loader = DataLoader(dataset=dataset, batch_size=batch_size, shuffle=train)
+    return loader
+
+if __name__ == "__main__":
+    loader = make_dataloader()
+    dataset = loader.dataset
+    image, label = dataset[0]
+    print(len(dataset), image.shape, dataset.classes[label])
+    print(image.min(), image.max())
+    images, labels = next(iter(loader))
+    print(len(loader), images.shape, labels.shape)

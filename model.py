@@ -57,21 +57,33 @@ class SelfAttention(nn.Module):
         self.to_q = nn.Linear(channels, channels)
         self.to_k = nn.Linear(channels, channels)
         self.to_v = nn.Linear(channels, channels)
+        self.to_out = nn.Linear(channels, channels)
 
     def forward(self, x):
-        x = self.norm(x)
-        x = x.flatten(2)
-        x = x.transpose(1, 2)
-        return self.to_q(x), self.to_k(x), self.to_v(x)
+        token = self.norm(x)
+        token = token.flatten(2)
+        token = token.transpose(1, 2)
+
+        q = self.to_q(token)
+        k = self.to_k(token)
+        v = self.to_v(token)
+
+        scores = (q @ k.transpose(-2, -1)) / (q.shape[-1] ** 0.5)
+        weights = scores.softmax(dim=-1)
+        attended = self.to_out(weights @ v)
+        attended = attended.transpose(1, 2).reshape_as(x)
+        return x + attended
 
 class UNet(nn.Module):
     def __init__(self):
         super().__init__()
         self.stem = ConvBlock(3, 32)
         self.down = DownBlock(32, 64)
+        self.down_attention = SelfAttention(64)
         self.down2 = DownBlock(64, 128)
         self.middle = ResBlock(128)
         self.up2 = UpBlock(128, 64)
+        self.up_attention = SelfAttention(64)
         self.up = UpBlock(64, 32)
         self.head = nn.Conv2d(32, 3, kernel_size=1)
 
@@ -79,9 +91,11 @@ class UNet(nn.Module):
         t_emb = timestep_embedding(t)
         x_t = self.stem(x_t)
         h, skip32 = self.down(x_t, t_emb)
+        h = self.down_attention(h)
         h, skip16 = self.down2(h, t_emb)
         h = self.middle(h, t_emb)
         h = self.up2(h, skip16, t_emb)
+        h = self.up_attention(h)
         h = self.up(h, skip32, t_emb)
         return self.head(h)
 

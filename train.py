@@ -24,7 +24,7 @@ def ddpm_loss(model, x_0, alpha_bars):
     return F.mse_loss(predicted_noise, noise)
 
 if __name__ == "__main__":
-    num_epochs = 10
+    num_epochs = 50
     _, _, alpha_bars = make_noise_schedule()
     loader = make_dataloader()
     model = UNet()

@@ -42,7 +42,7 @@ def save_comparison(rows, output_path):
 if __name__ == "__main__":
     model = load_model()
     dataset = make_dataloader(train=False, batch_size=1, class_name="automobile").dataset
-    original, _ = dataset[0]
+    original, _ = dataset[3]
     original = original.unsqueeze(0)
     betas, alphas, alpha_bars = make_noise_schedule()
     rows = []

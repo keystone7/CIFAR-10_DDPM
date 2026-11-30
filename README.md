@@ -8,8 +8,6 @@ CIFAR-10에서 자동차(`automobile`) 클래스만 선택해 직접 구현한 D
 
 | 명령 | 동작 |
 | --- | --- |
-| `python dataset.py` | 자동차 이미지와 배치의 형태를 확인하고, 미리보기를 `outputs/raw.png`에 저장합니다. |
-| `python model.py` | 임의 입력으로 U-Net의 출력 형태를 확인합니다. |
 | `python train.py` | DDPM을 학습하고 에폭별 평균 손실을 출력합니다. 가중치는 `checkpoints/ddpm.pt`에 저장합니다. |
 | `python generate.py` | 순수 노이즈에서 이미지를 생성해 `outputs/sample.png`에 저장합니다. |
 | `python evaluate.py` | 테스트 자동차 이미지 한 장을 여러 노이즈 수준에서 복원합니다. 원본 대비 MSE를 출력하고 비교 이미지를 `outputs/evaluation.png`에 저장합니다. |

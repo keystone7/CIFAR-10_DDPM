@@ -29,7 +29,7 @@ def p_sample(model, x_t, step, betas, alphas, alpha_bars):
 
 if __name__ == "__main__":
     model = load_model()
-    x_t = torch.randn(64, 3, 32, 32)
+    x_t = torch.randn(4, 3, 32, 32)
     betas, alphas, alpha_bars = make_noise_schedule()
     for step in reversed(range(len(betas))):
         x_t = p_sample(model, x_t, step, betas, alphas, alpha_bars)

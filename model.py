@@ -50,21 +50,39 @@ class UpBlock(nn.Module):
         x = self.merge(x)
         return self.res(x, t_emb)
 
+class SelfAttention(nn.Module):
+    def __init__(self, channels):
+        super().__init__()
+        self.norm = nn.GroupNorm(8, channels)
+        self.to_q = nn.Linear(channels, channels)
+        self.to_k = nn.Linear(channels, channels)
+        self.to_v = nn.Linear(channels, channels)
+
+    def forward(self, x):
+        x = self.norm(x)
+        x = x.flatten(2)
+        x = x.transpose(1, 2)
+        return self.to_q(x), self.to_k(x), self.to_v(x)
+
 class UNet(nn.Module):
     def __init__(self):
         super().__init__()
         self.stem = ConvBlock(3, 32)
         self.down = DownBlock(32, 64)
-        self.middle = ResBlock(64)
+        self.down2 = DownBlock(64, 128)
+        self.middle = ResBlock(128)
+        self.up2 = UpBlock(128, 64)
         self.up = UpBlock(64, 32)
         self.head = nn.Conv2d(32, 3, kernel_size=1)
 
     def forward(self, x_t, t):
         t_emb = timestep_embedding(t)
         x_t = self.stem(x_t)
-        h, skip = self.down(x_t, t_emb)
+        h, skip32 = self.down(x_t, t_emb)
+        h, skip16 = self.down2(h, t_emb)
         h = self.middle(h, t_emb)
-        h = self.up(h, skip, t_emb)
+        h = self.up2(h, skip16, t_emb)
+        h = self.up(h, skip32, t_emb)
         return self.head(h)
 
 def timestep_embedding(t):
